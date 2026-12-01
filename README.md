@@ -1,0 +1,18 @@
+# ietf-rfc-9309
+
+Use this package when you publish or read a `/robots.txt` file, the Robots Exclusion Protocol of RFC 9309. Build one as an `IETF.RFC.`9309`.File` of `Group`s, each a list of `User.Agent`s with `allow` and `disallow` `Rule`s on a `Pattern`, plus other `Record`s such as `Sitemap`, and write it with `bytes`; read one with `IETF.RFC.`9309`.File(parsing:)`; ask whether a crawler may access a `Path`, the path and query of a URI, with `allows(_:for:)`, or get the group it obeys with `group(for:)`. URIs are `IETF.RFC.`3986`.URI` from rule-codes/ietf-rfc-3986, and the parse limit is a `Cardinal` from rule-codes/cardinal.
+
+## Laws
+
+- Parsing never fails: each line is tried and the lines that parse are used (section 2.3.1.5). Lines with no `:` or no key, and user-agent lines with no value, are skipped.
+- Only the first 500 KiB (`File.limit`, the smallest limit section 2.5 allows) are read; pass a larger `limit:` to read more. A line that the limit cuts is dropped, so a cut path never becomes a shorter, wider rule.
+- A leading byte-order mark is skipped, and bytes that are not UTF-8 become U+FFFD. CR, LF and CRLF end a line; `bytes` writes LF. `#` starts a comment. Keys match in any case; spaces and tabs around keys and values are dropped.
+- User-agent lines start a group, blank lines between them allowed; a user-agent line after a rule starts the next group. Rules before the first user-agent line are dropped (section 2.2.2). Groups are kept as written; they are merged only when matched.
+- Any other `key: value` line is a `Record`, kept in file order. It does not end a group (section 2.2.4); `bytes` writes records after the groups. `File.sitemaps` gives the `Sitemap` records whose values are URIs.
+- Values are checked when you make them: a `Pattern`, `User.Agent`, `Path` or record value must not hold a line break or `#`, or start or end with a space or tab. A `User.Agent` is not empty, a `Path` starts with `/`, and a `Group` has at least one user agent. A record name must not hold a space, tab, `:` or `#`, or be `user-agent`, `allow` or `disallow`. A `Path` made from a URI is its path and query, `/` for an empty path, without the fragment.
+- Only the last group of a file can have no rules: `File(groups:records:)` gives the user agents of an earlier group without rules to the next group, as reading the written file would.
+- A file read from the bytes that `bytes` writes renders back to the same bytes, and a built file reads back to the same file.
+- `group(for:)` merges, in file order, every group with a user-agent line that names the crawler's product token, compared in any case. A user agent names `*` or the leading run of letters, `_` and `-` in it, so `ExampleBot/1.0` names `ExampleBot`. With no such group, the `*` groups are merged instead; with neither, there is no group and everything is allowed (section 2.2.1).
+- A rule matches when its pattern matches from the first octet of the path, case sensitive. `*` matches any run of octets and a final `$` ends the match (section 2.2.3). An empty pattern matches nothing, and a pattern that does not start with `/` or `*` can match no path.
+- Of the matching rules, the one with the most octets decides; an `allow` rule wins over a `disallow` rule of the same length. With no match, the path is allowed. `/robots.txt` is always allowed (section 2.2.2).
+- Before they are compared, pattern and path are percent-normalized the same way: `%XX` for an unreserved character is decoded, any other `%XX` is kept with uppercase hex, reserved and unreserved characters are kept, and every other octet (non-ASCII included) is encoded. In the path, `*` and `$` are encoded, so only a pattern that writes them as `%2A` and `%24` matches them (sections 2.2.2 and 2.2.3).

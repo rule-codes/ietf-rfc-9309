@@ -1,0 +1,13 @@
+# .github/metadata.yaml
+description: "Swift implementation of RFC 9309: Robots Exclusion Protocol (robots.txt), written, parsed and matched."
+topics:
+  - standards
+  - rfc
+  - rfc-9309
+  - robots-txt
+  - crawler
+  - web
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: standards
