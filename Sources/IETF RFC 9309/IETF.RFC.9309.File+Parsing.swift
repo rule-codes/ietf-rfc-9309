@@ -23,11 +23,12 @@ extension IETF.RFC.`9309`.File {
     /// - Any other `name: value` line is a ``IETF/RFC/9309/Record`` and does not end a group
     ///   (section 2.2.4). Lines with no `:` or no name are skipped.
     public init(parsing bytes: some Swift.Collection<UInt8>, limit: Cardinal = Self.limit) {
-        typealias Text = IETF.RFC.`9309`.Text
         let input = Array(bytes)
         var bytes = Array(input.prefix(limit))
         if bytes.count < input.count {
-            let end = bytes.lastIndex { $0 == Text.lineFeed || $0 == Text.carriageReturn }
+            let end = bytes.lastIndex {
+                $0 == IETF.RFC.`9309`.Text.lineFeed || $0 == IETF.RFC.`9309`.Text.carriageReturn
+            }
             bytes.removeSubrange((end.map { bytes.index(after: $0) } ?? bytes.startIndex)...)
         }
         if bytes.starts(with: [0xEF, 0xBB, 0xBF]) {
@@ -38,10 +39,10 @@ extension IETF.RFC.`9309`.File {
         var records: [IETF.RFC.`9309`.Record] = []
         var current: IETF.RFC.`9309`.Group? = nil
 
-        for line in Self.lines(bytes) {
-            guard let (name, value) = Self.keyValue(line) else { continue }
+        for line in IETF.RFC.`9309`.Text.lines(bytes) {
+            guard let (name, value) = IETF.RFC.`9309`.Text.keyValue(line) else { continue }
             do {
-                switch Text.Key(name) {
+                switch IETF.RFC.`9309`.Text.Key(name) {
                 case .userAgent:
                     guard !value.isEmpty else { continue }
                     let userAgent = try IETF.RFC.`9309`.User.Agent(value)
@@ -71,18 +72,18 @@ extension IETF.RFC.`9309`.File {
     }
 }
 
-extension IETF.RFC.`9309`.File {
-    private static func lines(_ bytes: [UInt8]) -> [ArraySlice<UInt8>] {
-        typealias Text = IETF.RFC.`9309`.Text
+extension IETF.RFC.`9309`.Text {
+    /// Splits bytes into lines at CR, LF and CRLF.
+    fileprivate static func lines(_ bytes: [UInt8]) -> [ArraySlice<UInt8>] {
         var lines: [ArraySlice<UInt8>] = []
         var start = bytes.startIndex
         var index = bytes.startIndex
         while index < bytes.endIndex {
             let byte = bytes[index]
-            if byte == Text.lineFeed || byte == Text.carriageReturn {
+            if byte == lineFeed || byte == carriageReturn {
                 lines.append(bytes[start..<index])
                 let next = bytes.index(after: index)
-                if byte == Text.carriageReturn, next < bytes.endIndex, bytes[next] == Text.lineFeed {
+                if byte == carriageReturn, next < bytes.endIndex, bytes[next] == lineFeed {
                     index = next
                 }
                 start = bytes.index(after: index)
@@ -94,20 +95,18 @@ extension IETF.RFC.`9309`.File {
     }
 
     /// Splits a line into its key and value, without the comment and the spaces and tabs around them.
-    private static func keyValue(_ line: ArraySlice<UInt8>) -> (String, String)? {
-        typealias Text = IETF.RFC.`9309`.Text
-        let content = line.prefix { $0 != Text.numberSign }
-        guard let colon = content.firstIndex(of: Text.colon) else { return nil }
-        let name = trimmed(content[..<colon])
-        guard !name.isEmpty, !name.contains(where: Text.isWhitespace) else { return nil }
-        let value = trimmed(content[content.index(after: colon)...])
+    fileprivate static func keyValue(_ line: ArraySlice<UInt8>) -> (String, String)? {
+        let content = line.prefix { $0 != numberSign }
+        guard let separator = content.firstIndex(of: colon) else { return nil }
+        let name = trimmed(content[..<separator])
+        guard !name.isEmpty, !name.contains(where: isWhitespace) else { return nil }
+        let value = trimmed(content[content.index(after: separator)...])
         return (String(decoding: name, as: UTF8.self), String(decoding: value, as: UTF8.self))
     }
 
-    private static func trimmed(_ bytes: ArraySlice<UInt8>) -> ArraySlice<UInt8> {
-        typealias Text = IETF.RFC.`9309`.Text
-        guard let first = bytes.firstIndex(where: { !Text.isWhitespace($0) }),
-            let last = bytes.lastIndex(where: { !Text.isWhitespace($0) })
+    fileprivate static func trimmed(_ bytes: ArraySlice<UInt8>) -> ArraySlice<UInt8> {
+        guard let first = bytes.firstIndex(where: { !isWhitespace($0) }),
+            let last = bytes.lastIndex(where: { !isWhitespace($0) })
         else { return [] }
         return bytes[first...last]
     }
