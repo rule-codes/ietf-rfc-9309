@@ -1,5 +1,5 @@
 public import IETF_RFC
-public import RFC_3986
+public import IETF_RFC_3986
 
 extension IETF.RFC.`9309` {
     /// The part of a URI that rules are matched against: its path and query, such as `/a/b?c=d`

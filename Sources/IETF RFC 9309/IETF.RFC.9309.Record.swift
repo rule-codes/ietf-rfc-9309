@@ -1,5 +1,5 @@
 public import IETF_RFC
-public import RFC_3986
+public import IETF_RFC_3986
 
 extension IETF.RFC.`9309` {
     /// A line that is not part of the protocol, such as `Sitemap` (RFC 9309, section 2.2.4).

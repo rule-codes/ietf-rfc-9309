@@ -1,5 +1,5 @@
 public import IETF_RFC
-public import RFC_3986
+public import IETF_RFC_3986
 
 extension IETF.RFC.`9309` {
     /// A robots.txt file: its groups, in order, and its other records, in order.
