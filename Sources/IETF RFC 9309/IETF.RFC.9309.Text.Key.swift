@@ -1,5 +1,4 @@
 extension IETF.RFC.`9309`.Text {
-    /// The keys RFC 9309 defines, matched in any case.
     enum Key {
         case userAgent
         case allow

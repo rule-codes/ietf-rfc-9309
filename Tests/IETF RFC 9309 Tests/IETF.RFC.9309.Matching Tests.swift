@@ -12,7 +12,6 @@ extension `IETF.RFC.9309.Matching Tests` {
 }
 
 extension `IETF.RFC.9309.Matching Tests` {
-    /// RFC 9309, section 5.1.
     static let simple = """
         User-Agent: *
         Disallow: *.gif$

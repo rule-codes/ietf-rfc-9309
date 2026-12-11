@@ -30,7 +30,6 @@ struct `IETF.RFC.9309 Tests` {
     }
 }
 
-/// Shorthands for the tests: values from strings, which the tests know to be valid.
 enum Robots {
     typealias File = IETF.RFC.`9309`.File
     typealias Group = IETF.RFC.`9309`.Group

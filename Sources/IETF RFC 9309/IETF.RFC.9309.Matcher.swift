@@ -1,16 +1,5 @@
 extension IETF.RFC.`9309` {
-    /// A pattern in the form RFC 9309 compares (section 2.2.2).
-    ///
-    /// Both the pattern and the path are percent-normalized the same way first:
-    /// - `%XX` that names an unreserved character (RFC 3986: letters, digits, `-`, `.`, `_`, `~`)
-    ///   is decoded; any other `%XX` is kept, with uppercase hex digits.
-    /// - Reserved and unreserved characters are kept. Every other octet, non-ASCII included,
-    ///   is percent-encoded, and so is a `%` that does not start a `%XX`.
-    /// - In the path, `*` and `$` are encoded as `%2A` and `%24`, so only a pattern that
-    ///   spells them that way matches them (section 2.2.3). In the pattern, `*` is the
-    ///   wildcard and a final `$` the end anchor; a `$` anywhere else is encoded.
     struct Matcher {
-        /// The normalized octets; `*` stands for the wildcard.
         let octets: [UInt8]
         let anchored: Bool
 
@@ -29,20 +18,15 @@ extension IETF.RFC.`9309`.Matcher {
     static let dollar: UInt8 = 0x24
     static let percent: UInt8 = 0x25
 
-    /// The length used to pick the most specific match: the octets of the normalized
-    /// pattern, `*` and `$` included.
     var specificity: Int {
         octets.count + (anchored ? 1 : 0)
     }
 
-    /// True when the pattern matches the path from its first octet. An empty pattern
-    /// matches nothing.
     func matches(_ path: [UInt8]) -> Bool {
         guard !octets.isEmpty || anchored else { return false }
         return Self.glob(anchored ? octets : octets + [Self.wildcard], path)
     }
 
-    /// The normalized octets of a path to match.
     static func normalized(_ path: IETF.RFC.`9309`.Path) -> [UInt8] {
         normalize(Array(path.value.utf8), pattern: false)
     }
@@ -129,7 +113,6 @@ extension IETF.RFC.`9309`.Matcher {
         }
     }
 
-    /// RFC 3986 gen-delims and sub-delims.
     private static func isReserved(_ byte: UInt8) -> Bool {
         Array(":/?#[]@!$&'()*+,;=".utf8).contains(byte)
     }
