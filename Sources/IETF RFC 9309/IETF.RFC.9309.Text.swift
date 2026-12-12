@@ -16,7 +16,7 @@ extension IETF.RFC.`9309`.Text {
     }
 
     static func isValue(_ string: String) -> Bool {
-        let bytes = Array(string.utf8)
+        let bytes = string.utf8
         if let first = bytes.first, isWhitespace(first) { return false }
         if let last = bytes.last, isWhitespace(last) { return false }
         return !bytes.contains { $0 == lineFeed || $0 == carriageReturn || $0 == numberSign }
@@ -24,12 +24,15 @@ extension IETF.RFC.`9309`.Text {
 
     static func isRecordName(_ string: String) -> Bool {
         guard !string.isEmpty else { return false }
-        let forbidden: [UInt8] = [space, tab, lineFeed, carriageReturn, numberSign, colon]
-        guard !string.utf8.contains(where: forbidden.contains) else { return false }
+        guard !string.utf8.contains(where: { isWhitespace($0) || $0 == lineFeed || $0 == carriageReturn || $0 == numberSign || $0 == colon }) else {
+            return false
+        }
         return Key(string) == nil
     }
 
-    static func lowercased(_ string: some Swift.StringProtocol) -> String {
-        String(decoding: string.utf8.map { $0 >= 0x41 && $0 <= 0x5A ? $0 + 0x20 : $0 }, as: UTF8.self)
+    static func matches(_ string: some Swift.StringProtocol, folded: String) -> Bool {
+        string.utf8.elementsEqual(folded.utf8) { byte, lower in
+            (byte >= 0x41 && byte <= 0x5A ? byte + 0x20 : byte) == lower
+        }
     }
 }

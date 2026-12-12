@@ -21,6 +21,6 @@ extension IETF.RFC.`9309`.Record {
     }
 
     public var isSitemap: Bool {
-        IETF.RFC.`9309`.Text.lowercased(name) == "sitemap"
+        IETF.RFC.`9309`.Text.matches(name, folded: "sitemap")
     }
 }

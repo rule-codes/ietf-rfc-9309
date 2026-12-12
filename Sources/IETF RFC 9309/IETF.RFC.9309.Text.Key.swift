@@ -8,14 +8,14 @@ extension IETF.RFC.`9309`.Text {
 
 extension IETF.RFC.`9309`.Text.Key {
     init?(_ name: some Swift.StringProtocol) {
-        switch IETF.RFC.`9309`.Text.lowercased(name) {
-        case "user-agent": self = .userAgent
-
-        case "allow": self = .allow
-
-        case "disallow": self = .disallow
-
-        default: return nil
+        if IETF.RFC.`9309`.Text.matches(name, folded: "user-agent") {
+            self = .userAgent
+        } else if IETF.RFC.`9309`.Text.matches(name, folded: "allow") {
+            self = .allow
+        } else if IETF.RFC.`9309`.Text.matches(name, folded: "disallow") {
+            self = .disallow
+        } else {
+            return nil
         }
     }
 }
