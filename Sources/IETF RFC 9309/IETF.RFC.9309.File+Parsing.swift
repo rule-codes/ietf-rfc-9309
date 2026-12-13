@@ -38,10 +38,10 @@ extension IETF.RFC.`9309`.File {
                         current = IETF.RFC.`9309`.Group(userAgent: userAgent)
                     }
 
-                case .allow:
+                case .allowed:
                     current?.rules.append(.allow(try IETF.RFC.`9309`.Pattern(value)))
 
-                case .disallow:
+                case .forbidden:
                     current?.rules.append(.disallow(try IETF.RFC.`9309`.Pattern(value)))
 
                 case nil:

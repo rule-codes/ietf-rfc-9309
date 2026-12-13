@@ -14,10 +14,10 @@ extension IETF.RFC.`9309` {
 
 extension IETF.RFC.`9309`.Rule {
     public static func allow(_ pattern: IETF.RFC.`9309`.Pattern) -> Self {
-        Self(.allow, pattern)
+        Self(.allowed, pattern)
     }
 
     public static func disallow(_ pattern: IETF.RFC.`9309`.Pattern) -> Self {
-        Self(.disallow, pattern)
+        Self(.forbidden, pattern)
     }
 }

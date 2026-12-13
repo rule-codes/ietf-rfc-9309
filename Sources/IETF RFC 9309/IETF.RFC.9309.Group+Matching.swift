@@ -11,7 +11,7 @@ extension IETF.RFC.`9309`.Group {
             if let current = best {
                 let longer = specificity > current.specificity
                 let allowOnTie =
-                    specificity == current.specificity && rule.kind == .allow && current.rule.kind == .disallow
+                    specificity == current.specificity && rule.kind == .allowed && current.rule.kind == .forbidden
                 guard longer || allowOnTie else { continue }
             }
             best = (rule, specificity)
@@ -21,6 +21,6 @@ extension IETF.RFC.`9309`.Group {
 
     public func allows(_ path: IETF.RFC.`9309`.Path) -> Bool {
         if path.value == "/robots.txt" { return true }
-        return rule(matching: path)?.kind != .disallow
+        return rule(matching: path)?.kind != .forbidden
     }
 }

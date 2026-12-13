@@ -13,7 +13,7 @@ extension IETF.RFC.`9309`.File {
                 block += "User-agent: \(userAgent)\n"
             }
             for rule in group.rules {
-                let key = rule.kind == .allow ? "Allow" : "Disallow"
+                let key = rule.kind == .allowed ? "Allow" : "Disallow"
                 let path = rule.pattern.value
                 block += path.isEmpty ? "\(key):\n" : "\(key): \(path)\n"
             }
