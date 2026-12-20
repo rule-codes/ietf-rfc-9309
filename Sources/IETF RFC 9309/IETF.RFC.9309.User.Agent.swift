@@ -12,14 +12,27 @@ extension IETF.RFC.`9309`.User {
 }
 
 extension IETF.RFC.`9309`.User.Agent {
-    var productToken: String? {
-        if value == "*" { return "*" }
-        var token: [UInt8] = []
-        for byte in value.utf8 {
-            let lower = byte >= 0x41 && byte <= 0x5A ? byte + 0x20 : byte
-            guard (lower >= 0x61 && lower <= 0x7A) || lower == 0x5F || lower == 0x2D else { break }
-            token.append(lower)
+    var hasProductToken: Bool {
+        var bytes = value.utf8.makeIterator()
+        return value == "*" || Self.tokenByte(bytes.next()) != nil
+    }
+
+    func hasSameProductToken(as other: Self) -> Bool {
+        if value == "*" || other.value == "*" { return value == other.value }
+        var left = value.utf8.makeIterator()
+        var right = other.value.utf8.makeIterator()
+        var count = 0
+        while true {
+            let byte = Self.tokenByte(left.next())
+            guard byte == Self.tokenByte(right.next()) else { return false }
+            guard byte != nil else { return count > 0 }
+            count += 1
         }
-        return token.isEmpty ? nil : String(decoding: token, as: UTF8.self)
+    }
+
+    private static func tokenByte(_ byte: UInt8?) -> UInt8? {
+        guard let byte else { return nil }
+        let lower = byte >= 0x41 && byte <= 0x5A ? byte + 0x20 : byte
+        return (lower >= 0x61 && lower <= 0x7A) || lower == 0x5F || lower == 0x2D ? lower : nil
     }
 }
