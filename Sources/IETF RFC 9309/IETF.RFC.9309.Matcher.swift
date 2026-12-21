@@ -9,7 +9,7 @@ extension IETF.RFC.`9309` {
             let anchored = source.last == IETF.RFC.`9309`.Matcher.dollar
             self.source = source
             self.anchored = anchored
-            self.end = anchored ? source.count - 1 : source.count
+            self.end = source.dropLast(anchored ? 1 : 0).count
         }
     }
 }
