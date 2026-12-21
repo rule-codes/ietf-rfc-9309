@@ -17,10 +17,18 @@
             let group = RFC.Group(userAgent: agent, rules: rules)
             let record = try RFC.Record(name: "Sitemap", value: "https://example.com/sitemap.xml")
             Self.record("IETF.RFC.`9309`.Path.init(_: IETF.RFC.`3986`.URI)", expected: 1) {
-                Benchmark.consume(try? RFC.Path(uri))
+                do throws(RFC.Path.Error) {
+                    Benchmark.consume(try RFC.Path(uri))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("IETF.RFC.`9309`.Record.sitemap(_:)", expected: 1) {
-                Benchmark.consume(try? RFC.Record.sitemap(uri))
+                do throws(RFC.Record.Error) {
+                    Benchmark.consume(try RFC.Record.sitemap(uri))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("IETF.RFC.`9309`.Record.isSitemap", expected: 0) { Benchmark.consume(record.isSitemap) }
             Self.record("IETF.RFC.`9309`.Rule.allow(_:)", expected: 0) { Benchmark.consume(RFC.Rule.allow(pattern)) }
@@ -34,7 +42,11 @@
                 Benchmark.consume(RFC.Group(userAgent: agent, rules: rules))
             }
             Self.record("IETF.RFC.`9309`.Group.init(userAgents:rules:)", expected: 1) {
-                Benchmark.consume(try? RFC.Group(userAgents: [agent], rules: rules))
+                do throws(RFC.Group.Error) {
+                    Benchmark.consume(try RFC.Group(userAgents: [agent], rules: rules))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("IETF.RFC.`9309`.Group.rule(matching:)", expected: 0) {
                 Benchmark.consume(group.rule(matching: path))
