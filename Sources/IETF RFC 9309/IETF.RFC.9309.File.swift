@@ -2,7 +2,7 @@ public import IETF_RFC
 public import IETF_RFC_3986
 
 extension IETF.RFC.`9309` {
-    @frozen public struct File: Sendable, Hashable {
+    @frozen public struct File: Hashable {
         public let groups: [IETF.RFC.`9309`.Group]
         public let records: [IETF.RFC.`9309`.Record]
 

@@ -1,7 +1,7 @@
 public import IETF_RFC
 
 extension IETF.RFC.`9309` {
-    @frozen public struct Rule: Sendable, Hashable {
+    @frozen public struct Rule: Hashable {
         public let kind: Kind
         public let pattern: IETF.RFC.`9309`.Pattern
 

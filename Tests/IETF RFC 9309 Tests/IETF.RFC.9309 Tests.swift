@@ -28,6 +28,14 @@ struct `IETF.RFC.9309 Tests` {
         #expect(read.allows(try .init("/admin/public"), for: try .init("ExampleBot")))
         #expect(read.sitemaps == [try .init("https://www.example.com/sitemap.xml")])
     }
+
+    @Test
+    func `a group forbids what its rules forbid, but never robots.txt`() throws {
+        let group = IETF.RFC.`9309`.Group(userAgent: try .init("*"), rules: [.disallow(try .init("/"))])
+        #expect(!group.allows(try .init("/page")))
+        #expect(group.allows(try .init("/robots.txt")))
+        #expect(IETF.RFC.`9309`.Group(userAgent: try .init("*")).allows(try .init("/page")))
+    }
 }
 
 enum Robots {

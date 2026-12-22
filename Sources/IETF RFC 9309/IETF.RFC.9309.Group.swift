@@ -1,7 +1,7 @@
 public import IETF_RFC
 
 extension IETF.RFC.`9309` {
-    @frozen public struct Group: Sendable, Hashable {
+    @frozen public struct Group: Hashable {
         public internal(set) var userAgents: [IETF.RFC.`9309`.User.Agent]
         public internal(set) var rules: [IETF.RFC.`9309`.Rule]
 

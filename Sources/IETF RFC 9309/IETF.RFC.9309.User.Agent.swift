@@ -1,7 +1,7 @@
 public import IETF_RFC
 
 extension IETF.RFC.`9309`.User {
-    @frozen public struct Agent: Sendable, Hashable {
+    @frozen public struct Agent: Hashable {
         public let value: String
 
         public init(_ value: String) throws(Error) {

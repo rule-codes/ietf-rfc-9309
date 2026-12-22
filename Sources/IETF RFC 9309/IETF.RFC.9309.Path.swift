@@ -2,7 +2,7 @@ public import IETF_RFC
 public import IETF_RFC_3986
 
 extension IETF.RFC.`9309` {
-    @frozen public struct Path: Sendable, Hashable {
+    @frozen public struct Path: Hashable {
         public let value: String
 
         public init(_ value: String) throws(Error) {

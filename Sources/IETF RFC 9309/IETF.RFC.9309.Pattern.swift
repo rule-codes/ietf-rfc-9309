@@ -1,7 +1,7 @@
 public import IETF_RFC
 
 extension IETF.RFC.`9309` {
-    @frozen public struct Pattern: Sendable, Hashable {
+    @frozen public struct Pattern: Hashable {
         public let value: String
 
         public init(_ value: String) throws(Error) {
