@@ -61,10 +61,10 @@
             let file = RFC.File(parsing: text)
             let path = try RFC.Path("/private/data")
             let agent = try RFC.User.Agent("examplebot")
-            Self.record("IETF.RFC.`9309`.File.init(parsing: some Swift.StringProtocol, limit: Cardinal)", expected: 8) {
+            Self.record("IETF.RFC.`9309`.File.init(parsing: some Swift.StringProtocol, limit: Cardinal)", expected: 5) {
                 Benchmark.consume(RFC.File(parsing: text))
             }
-            Self.record("IETF.RFC.`9309`.File.init(parsing: some Swift.Collection<UInt8>, limit: Cardinal)", expected: 8) {
+            Self.record("IETF.RFC.`9309`.File.init(parsing: some Swift.Collection<UInt8>, limit: Cardinal)", expected: 5) {
                 Benchmark.consume(RFC.File(parsing: Array(text.utf8)))
             }
             Self.record("IETF.RFC.`9309`.File.group(for:)", expected: 1) { Benchmark.consume(file.group(for: agent)) }
