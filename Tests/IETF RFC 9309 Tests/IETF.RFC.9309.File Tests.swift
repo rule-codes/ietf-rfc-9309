@@ -128,6 +128,18 @@ extension `IETF.RFC.9309.File Tests`.Test.`Edge Case` {
     }
 
     @Test
+    func `a line ends at a line feed, a carriage return or both`() throws {
+        let expected = Robots.File(
+            groups: [try Robots.group("a", rules: [try Robots.disallow("/x"), try Robots.allow("/y")])]
+        )
+        for end in ["\n", "\r", "\r\n", "\n\r", "\r\r\n"] {
+            let lines = ["User-agent: a", "", " \t ", "Disallow: \t/x \t", "Allow: /y"]
+            #expect(Robots.File(parsing: lines.joined(separator: end)) == expected)
+            #expect(Robots.File(parsing: lines.joined(separator: end) + end) == expected)
+        }
+    }
+
+    @Test
     func `rules before the first user-agent line are dropped`() throws {
         let file = Robots.File(parsing: "Disallow: /\nUser-agent: a\nAllow: /x\n")
         #expect(file.groups.map(\.rules) == [[try Robots.allow("/x")]])
@@ -171,6 +183,10 @@ extension `IETF.RFC.9309.File Tests`.Test.`Edge Case` {
         let larger = Robots.File(parsing: body + "Disallow: /b\n", limit: 1_048_576)
         #expect(larger.groups.first?.rules == [try Robots.disallow("/a"), try Robots.disallow("/b")])
         #expect(Robots.File(parsing: "User-agent: *\n", limit: 0) == Robots.File())
+        for end in ["\n", "\r"] {
+            let cut = Robots.File(parsing: "User-agent: *\(end)Disallow: /private\(end)", limit: 14)
+            #expect(cut == Robots.File(groups: [try Robots.group("*")]))
+        }
     }
 
     @Test
@@ -178,10 +194,12 @@ extension `IETF.RFC.9309.File Tests`.Test.`Edge Case` {
         #expect(throws: Robots.Pattern.Error.invalid("/a#b")) { try Robots.Pattern("/a#b") }
         #expect(throws: Robots.Pattern.Error.invalid(" /a")) { try Robots.Pattern(" /a") }
         #expect(throws: Robots.Pattern.Error.invalid("/a\nb")) { try Robots.Pattern("/a\nb") }
+        #expect(throws: Robots.Pattern.Error.invalid("/a ")) { try Robots.Pattern("/a ") }
         #expect(throws: Robots.Agent.Error.invalid("")) { try Robots.Agent("") }
         #expect(throws: Robots.Agent.Error.invalid("bot\r")) { try Robots.Agent("bot\r") }
         #expect(throws: Robots.Group.Error.missingUserAgent) { try Robots.Group(userAgents: []) }
         #expect(throws: Robots.Record.Error.invalidName("Disallow")) { try Robots.Record(name: "Disallow", value: "/") }
+        #expect(throws: Robots.Record.Error.invalidName("")) { try Robots.Record(name: "", value: "/") }
         #expect(throws: Robots.Record.Error.invalidName("a b")) { try Robots.Record(name: "a b", value: "") }
         #expect(throws: Robots.Record.Error.invalidValue("x # y")) { try Robots.Record(name: "Host", value: "x # y") }
         #expect(throws: Robots.Record.Error.invalidValue("https://example.com/#top")) {

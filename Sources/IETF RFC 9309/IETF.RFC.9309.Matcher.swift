@@ -1,15 +1,11 @@
 extension IETF.RFC.`9309` {
     struct Matcher {
         let source: String.UTF8View
-        let end: Int
         let anchored: Bool
 
         init(_ pattern: IETF.RFC.`9309`.Pattern) {
-            let source = pattern.value.utf8
-            let anchored = source.last == IETF.RFC.`9309`.Matcher.dollar
-            self.source = source
-            self.anchored = anchored
-            self.end = source.dropLast(anchored ? 1 : 0).count
+            self.source = pattern.value.utf8
+            self.anchored = source.last == IETF.RFC.`9309`.Matcher.dollar
         }
     }
 }
@@ -20,20 +16,19 @@ extension IETF.RFC.`9309`.Matcher {
     static let percent: UInt8 = 0x25
 
     var specificity: Int {
-        var cursor = Cursor(source, end: end, pattern: true)
+        var cursor = Cursor(source, pattern: true)
         var count = anchored ? 1 : 0
         while cursor.next() != nil { count += 1 }
         return count
     }
 
     func matches(_ path: IETF.RFC.`9309`.Path) -> Bool {
-        let utf8 = path.value.utf8
-        return matches(Cursor(utf8, end: utf8.count, pattern: false))
+        matches(Cursor(path.value.utf8, pattern: false))
     }
 
     private func matches(_ path: Cursor) -> Bool {
-        guard end > 0 || anchored else { return false }
-        var p = Cursor(source, end: end, pattern: true)
+        guard !source.isEmpty else { return false }
+        var p = Cursor(source, pattern: true)
         var s = path
         var star: Cursor? = nil
         var mark = s

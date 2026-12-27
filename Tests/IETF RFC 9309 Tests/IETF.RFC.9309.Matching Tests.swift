@@ -120,6 +120,14 @@ extension `IETF.RFC.9309.Matching Tests`.Test.Unit {
     }
 
     @Test
+    func `section 2.2.1: a crawler without a product token gets the star group`() throws {
+        let file = Robots.File(parsing: "user-agent: 007\ndisallow: /a\n\nuser-agent: *\ndisallow: /b\n")
+        let star = try Robots.group("*", rules: [try Robots.disallow("/b")])
+        #expect(file.group(for: try .init("007")) == star)
+        #expect(file.group(for: try .init("*")) == star)
+    }
+
+    @Test
     func `section 2.2.1: a user-agent value names its leading product token`() throws {
         let file = Robots.File(parsing: "user-agent: ExampleBot/0.1\ndisallow: /\n")
         #expect(!(try Robots.allows(file, "/", for: "examplebot")))
@@ -132,6 +140,22 @@ extension `IETF.RFC.9309.Matching Tests`.Test.Unit {
         #expect(try Robots.allows(file, "/page", for: "bot"))
         #expect(try Robots.allows(file, "/pag", for: "bot"))
         #expect(!(try Robots.allows(file, "/pxxe", for: "bot")))
+    }
+
+    @Test
+    func `section 2.2.2: a longer disallow rule wins over a shorter allow rule after it`() throws {
+        let file = Robots.File(parsing: "user-agent: *\ndisallow: /page/x\nallow: /page\n")
+        #expect(!(try Robots.allows(file, "/page/x", for: "bot")))
+        #expect(try Robots.allows(file, "/page/y", for: "bot"))
+    }
+
+    @Test
+    func `section 2.2.2: the length of a match counts the octets of the rule`() throws {
+        let letters = Robots.File(parsing: "user-agent: *\nallow: /aa\ndisallow: /*//\n")
+        #expect(!(try Robots.allows(letters, "/aa//", for: "bot")))
+        let anchor = Robots.File(parsing: "user-agent: *\ndisallow: /page$\nallow: /page\n")
+        #expect(!(try Robots.allows(anchor, "/page", for: "bot")))
+        #expect(try Robots.allows(anchor, "/page/", for: "bot"))
     }
 
     @Test
@@ -170,6 +194,35 @@ extension `IETF.RFC.9309.Matching Tests`.Test.Unit {
         #expect(try allows("/foo/bar/baz", "/foo/bar/%62%61%7A"))
         #expect(!(try allows("/a/b", "/a%2Fb")))
         #expect(try allows("/a b", "/a%20b"))
+    }
+
+    @Test
+    func `section 2.2.2: different encoded octets do not match`() throws {
+        func matches(_ rule: String, _ path: String) throws(Robots.Failure) -> Bool {
+            !(try Robots.allows(Robots.File(parsing: "user-agent: *\ndisallow: \(rule)\n"), path, for: "bot"))
+        }
+        #expect(!(try matches("/%2F", "/%3F")))
+        #expect(!(try matches("/%3C", "/%3E")))
+        #expect(!(try matches("/%E3", "/%EA")))
+    }
+
+    @Test
+    func `a percent sign that starts no encoded octet stands for itself`() throws {
+        let file = Robots.File(parsing: "user-agent: *\ndisallow: /100%\ndisallow: /%4g\ndisallow: /%zz\n")
+        #expect(!(try Robots.allows(file, "/100%25", for: "bot")))
+        #expect(!(try Robots.allows(file, "/100%", for: "bot")))
+        #expect(!(try Robots.allows(file, "/%254g", for: "bot")))
+        #expect(!(try Robots.allows(file, "/%25zz", for: "bot")))
+        #expect(try Robots.allows(file, "/zz", for: "bot"))
+    }
+
+    @Test
+    func `section 2.2.3: a star at the end also matches nothing`() throws {
+        let file = Robots.File(parsing: "user-agent: *\ndisallow: /open*\ndisallow: /shut*$\n")
+        for path in ["/open", "/open/x", "/shut", "/shut/x"] {
+            #expect(!(try Robots.allows(file, path, for: "bot")))
+        }
+        #expect(try Robots.allows(file, "/ope", for: "bot"))
     }
 
     @Test

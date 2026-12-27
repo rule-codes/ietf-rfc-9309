@@ -13,14 +13,16 @@ extension IETF.RFC.`9309` {
             var result: [IETF.RFC.`9309`.Group] = []
             var carried: [IETF.RFC.`9309`.User.Agent] = []
             for (index, group) in groups.enumerated() {
-                var group = group
-                group.userAgents.insert(contentsOf: carried, at: 0)
-                carried = []
                 if group.rules.isEmpty, index != groups.indices.last {
-                    carried = group.userAgents
-                } else {
-                    result.append(group)
+                    carried.append(contentsOf: group.userAgents)
+                    continue
                 }
+                var group = group
+                if !carried.isEmpty {
+                    group.userAgents = carried + group.userAgents
+                    carried = []
+                }
+                result.append(group)
             }
             self.groups = result
             self.records = records

@@ -15,6 +15,10 @@ extension IETF.RFC.`9309`.Text {
         byte == space || byte == tab
     }
 
+    static func isLineEnd(_ byte: UInt8) -> Bool {
+        byte == lineFeed || byte == carriageReturn
+    }
+
     static func isValue(_ string: String) -> Bool {
         let bytes = string.utf8
         if let first = bytes.first, isWhitespace(first) { return false }

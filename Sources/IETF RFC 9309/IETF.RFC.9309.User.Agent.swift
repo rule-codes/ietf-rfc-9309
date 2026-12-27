@@ -12,11 +12,6 @@ extension IETF.RFC.`9309`.User {
 }
 
 extension IETF.RFC.`9309`.User.Agent {
-    var hasProductToken: Bool {
-        var bytes = value.utf8.makeIterator()
-        return value == "*" || Self.tokenByte(bytes.next()) != nil
-    }
-
     func hasSameProductToken(as other: Self) -> Bool {
         if value == "*" || other.value == "*" { return value == other.value }
         var left = value.utf8.makeIterator()

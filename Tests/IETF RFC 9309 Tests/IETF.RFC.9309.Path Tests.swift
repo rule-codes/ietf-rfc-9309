@@ -32,5 +32,8 @@ extension `IETF.RFC.9309.Path Tests`.Test.`Edge Case` {
         #expect(throws: Robots.Path.Error.relative("")) { try Robots.Path("") }
         #expect(throws: Robots.Path.Error.invalid("/a#b")) { try Robots.Path("/a#b") }
         #expect(throws: Robots.Path.Error.invalid("/a\n")) { try Robots.Path("/a\n") }
+        #expect(throws: Robots.Path.Error.relative("a@example.com")) {
+            try Robots.Path(try IETF.RFC.`3986`.URI("mailto:a@example.com"))
+        }
     }
 }

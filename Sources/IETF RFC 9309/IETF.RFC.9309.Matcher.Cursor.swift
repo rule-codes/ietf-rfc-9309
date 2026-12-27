@@ -1,16 +1,13 @@
 extension IETF.RFC.`9309`.Matcher {
     struct Cursor {
-        let source: String.UTF8View
-        let end: Int
+        var bytes: String.UTF8View.Iterator
         let pattern: Bool
-        var position = 0
         var first: UInt8 = 0
         var second: UInt8 = 0
         var queued = 0
 
-        init(_ source: String.UTF8View, end: Int, pattern: Bool) {
-            self.source = source
-            self.end = end
+        init(_ source: String.UTF8View, pattern: Bool) {
+            self.bytes = source.makeIterator()
             self.pattern = pattern
         }
     }
@@ -26,46 +23,44 @@ extension IETF.RFC.`9309`.Matcher.Cursor {
             queued = 0
             return second
         }
-        guard position < end else { return nil }
-        let byte = octet(position)
-        if byte == IETF.RFC.`9309`.Matcher.percent, position + 2 < end,
-            let high = Self.hex(octet(position + 1)), let low = Self.hex(octet(position + 2))
-        {
-            position += 3
-            let value = high << 4 | low
-            return Self.isUnreserved(value) ? value : encode(value)
+        guard let byte = bytes.next() else { return nil }
+        if byte == IETF.RFC.`9309`.Matcher.percent {
+            var rest = bytes
+            if let high = Self.hex(rest.next()), let low = Self.hex(rest.next()) {
+                bytes = rest
+                let value = high << 4 | low
+                return Self.isUnreserved(value) ? value : encode(value)
+            }
         }
-        position += 1
         if byte == IETF.RFC.`9309`.Matcher.wildcard {
             return pattern ? byte : encode(byte)
         }
-        if byte == IETF.RFC.`9309`.Matcher.dollar { return encode(byte) }
+        if byte == IETF.RFC.`9309`.Matcher.dollar {
+            var rest = bytes
+            return pattern && rest.next() == nil ? nil : encode(byte)
+        }
         if Self.isUnreserved(byte) || Self.isReserved(byte) { return byte }
         return encode(byte)
     }
 
-    private func octet(_ offset: Int) -> UInt8 {
-        source[source.index(source.startIndex, offsetBy: offset)]
-    }
-
-    private mutating func encode(_ byte: UInt8) -> UInt8 {
+    private mutating func encode(_ byte: UInt8) -> UInt8? {
         first = Self.digit(byte >> 4)
-        second = Self.digit(byte & 0x0F)
+        second = Self.digit(byte)
         queued = 2
         return IETF.RFC.`9309`.Matcher.percent
     }
 
-    private static func digit(_ value: UInt8) -> UInt8 {
-        value < 10 ? 0x30 + value : 0x41 + value - 10
+    private static func digit(_ byte: UInt8) -> UInt8 {
+        let value = byte & 0x0F
+        return value < 10 ? 0x30 + value : 0x37 + value
     }
 
-    private static func hex(_ byte: UInt8) -> UInt8? {
-        switch byte {
-        case 0x30...0x39: byte - 0x30
-        case 0x41...0x46: byte - 0x41 + 10
-        case 0x61...0x66: byte - 0x61 + 10
-        default: nil
-        }
+    private static func hex(_ byte: UInt8?) -> UInt8? {
+        guard let byte else { return nil }
+        if byte >= 0x30, byte <= 0x39 { return byte - 0x30 }
+        if byte >= 0x41, byte <= 0x46 { return byte - 0x37 }
+        if byte >= 0x61, byte <= 0x66 { return byte - 0x57 }
+        return nil
     }
 
     private static func isUnreserved(_ byte: UInt8) -> Bool {

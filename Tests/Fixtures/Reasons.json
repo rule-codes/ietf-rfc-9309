@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/IETF RFC 9309/IETF.RFC.9309.File+Matching.swift IETF.RFC.`9309`.File.group condition",
+    "digest": "4c7297c79f1c9fcd",
+    "claim": "unnoticeable",
+    "reason": "The condition only feeds the count handed to reserveCapacity. Another count reserves more or less memory and changes only the speed: the rules are appended one group after the other and are the same for every input.",
+    "writer": 10121
+  }
+]
