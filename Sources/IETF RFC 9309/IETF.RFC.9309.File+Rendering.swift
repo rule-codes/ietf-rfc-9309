@@ -9,7 +9,7 @@ extension IETF.RFC.`9309`.File {
         var blocks: [String] = []
         for group in groups {
             var block = ""
-            for userAgent in group.userAgents.map(\.value) {
+            for userAgent in group.userAgents.map({ $0.value }) {
                 block += "User-agent: \(userAgent)\n"
             }
             for rule in group.rules {
